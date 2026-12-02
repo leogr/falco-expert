@@ -70,11 +70,13 @@ Before approving a GREEN PR, check its labels:
 gh pr view $PR --repo $REPO --json labels --jq '[.labels[].name] | join(", ")'
 ```
 
-If it carries **`do-not-merge/release-note-label-needed`**, which tide treats as a blocker only on the repositories whose query lists it ([prow-config.md:L178-L179](../../digests/falcosecurity/test-infra/prow-config.md#L178-L179)), comment `/release-note-none`, **except on `falcosecurity/falco` and `falcosecurity/libs`**. Their release bodies, and Falco's `CHANGELOG.md`, are generated from the PRs' release-note blocks ([RELEASE.md:L117-L120](../../refs/falcosecurity/falco/RELEASE.md#L117-L120), [release.yaml:L180-L184](../../refs/falcosecurity/falco/.github/workflows/release.yaml#L180-L184), [release-body.yml:L105-L109](../../refs/falcosecurity/libs/.github/workflows/release-body.yml#L105-L109)), so on those two repos stop and ask the maintainer for the note instead. After the comment, re-read the labels and confirm the label is gone; Prow relabels within about a minute ([release-note audit](../falco-release/references/02-hygiene.md#release-note-audit)).
+If the PR carries **`do-not-merge/release-note-label-needed`** and the repository's tide query blocks on it, comment `/release-note-none`. This applies to every such repository, including `falcosecurity/falco` and `falcosecurity/libs` ([prow-config.md:L178-L179](../../digests/falcosecurity/test-infra/prow-config.md#L178-L179)).
 
 ```bash
-gh pr comment $PR --repo $REPO --body '/release-note-none'   # never on falco or libs
+gh pr comment $PR --repo $REPO --body '/release-note-none'
 ```
+
+Re-read the labels after the comment to confirm Prow removed the blocker ([release-note audit](../falco-release/references/02-hygiene.md#release-note-audit)).
 
 Post no `/kind` at this point: `needs-kind` does not block tide (see [Gotchas](#gotchas)).
 
@@ -105,7 +107,7 @@ If tide still names `needs-kind` once the approval and the release-note step are
 gh pr comment $PR --repo $REPO --body '/kind bug'   # only when tide still names needs-kind
 ```
 
-List every PR still open after tide's next sync in the final report, with the reason tide's verdict gives, not one inferred from labels alone (for example a release note awaited from the maintainer on `falco` or `libs`, a missing `approved`, or `needs-rebase`).
+List every PR still open after tide's next sync in the final report. Use tide's verdict to explain the blocker, such as a missing `approved` or `needs-rebase`.
 
 ## Gotchas
 
